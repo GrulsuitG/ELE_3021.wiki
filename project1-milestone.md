@@ -27,7 +27,7 @@ for(higestQ)
         goto task;
 ```
 
-2. 기존에 xv6에서 프로세스를 관리하는 ptalble.proc을 그대로 유지하는 방법
+2. 기존에 xv6에서 프로세스를 관리하는 ptable.proc을 그대로 유지하는 방법
 
 ```
 struct ptable{
@@ -37,12 +37,12 @@ int middleNum;
 int lowestNum;
 }ptable;
 ```
-struct ptable에 멤버변수 higestNum, middleNum, lowestNum을 추가한 후 이를 이용해
+struct ptable에 멤버변수 highestNum, middleNum, lowestNum을 추가한 후 이를 이용해
 
 ```
 pseudo code
 for(ptable.proc)
-    if(ptable.higestNum>0)
+    if(ptable.highestNum>0)
         find proc.priority == highest
     else if(ptable.middleNum>0)
         find proc.priority = middle
@@ -63,11 +63,12 @@ uint ticks
 process가 switch 되는 과정을 보면
 time interrupt - trap - yield - sched - swtch 순으로 구성되는 것을 알수 있고 trap 함수 내에서 myproc->state == RUNNIG이고 tf->trapno == T_IRQ0+IRQ_TIMER 일때 yield를 호출하는 것을 알 수 있다.
 
-이 때 yield를 호출하기전 proc->ticks++를 해준다.
 
+따라서 trap 함수 내에서
+yield를 호출하기전 proc->ticks++를 해주고.
 이후 proc에 priority와 ticks를 확인한 후 yield를 수행할지 그냥 return 할지를 정한다
 ```
-if(proc->priority == higest)
+if(proc->priority == highest)
     yield()
 else if(proc->priority == middle && proc->ticks >=2)
     yield()
