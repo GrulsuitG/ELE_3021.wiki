@@ -101,13 +101,64 @@ scheudler{
 
 ## MLFQ & Stride
 
-stride와 mlfq를 결합하기 위해서 처음에는 stride의 proc으로 mlfq scheduler를 등록하는 방향을 생각했지만 proc은 user level process이지만 scheduler는 kernel level에서 동작해야하므로 proc으로 등록하는것에 어려움을 느껴 다른 방법을 채택
-
 MLFQpass라는 변수를 두어 MLFQ가 실행될때마다 MLFQStride를 더해주어서 stride scheduler에서 관리하는 proc중 제일 작은 pass와 mlfq pass를 비교하여 더 적은 scheduler가 실행되는 방향
 
 ```
 scheduler{
-
+   if(heapSize >0 && minimum pass in stride < MLFQpass){
+    do stride scheduler
+  }
+  else{
+   do mlfq scheduler
+  }
 }
+```
+## etc
+
+### get_lev()
+
+proc 구조체 안에 있는 priority를 Return
+```
+HIGHEST = 0
+MIDDLE = 1
+LOWEST = 2
+STRIDE = 3
+```
+
+### set_cpu_portion(portion)
 
 ```
+if(allocated + portion > 100) //이미 할당된 점유율(allocated)와 새로 할당할 점유율(portion)의 합이 100이 넘으면 실패
+  return -1
+```
+기존 mlfq Queue에 들어있다면 Queue에서 제거를 해준 후
+```
+p->stride = TICKET/portion
+p->priority = STRIDE
+p->portion = portion
+allocated += portion
+```
+등 stride를 위한 변수들을 저장해준다.
+
+# analysis 
+
+주어진 test 프로그램을 통해
+stride 20 3개, stride 5 3개 mlfq(non lev cnt) 4개를 이용한 테스트 결과
+
+
+```
+10회 평균
+stride 20 cnt 24만
+stride 5 avg cnt 약 5만 5천
+mlfq avg cnt 약 12만
+(특정 proc에서 cnt 개수가 심히 낮거나 높은 것을 제외한 절사평균 결과)
+```
+stride를 비교한 경우 점유율 20%를 가진 process가 5%를 가진 프로세스 보다 약 4배정도 높은 cnt를 기록한 것을 확인할 수 있다.
+
+mlfq 같은 경우는 4개의 process가 등록되어 전체 20%를 4개로 나뉘어 가지므로 한 process당 5%의 점유율을 가지고 있다고 생각할 수 있다.
+
+따라서 stride 5와 비슷한 결과를 나타내야 하지만 mlfq의 경우 time quantum이 넘지 않으면 yield되지 않도록 프로그래밍 해놨기 때문에
+ 
+한번 schedule되면 평균 2.3tick((1+2+4)/3)을 실행한다고 생각할 수 있다.
+
+따라서 mlfq같은 경우는stride 5의 약 2.3배의 가까운 cnt가 기록된 것으로 확인된다.
