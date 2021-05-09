@@ -66,8 +66,7 @@ exit 함수와 비슷하다고 생각할 수 있다.
 
 # Design basic operation LWP
 
-## milestone 2
-
+lwp는 pthread를 통해서 thread를 만들고 동작하는 방식과 유사하지만 더 간소한 형태이다.
 
 
 
