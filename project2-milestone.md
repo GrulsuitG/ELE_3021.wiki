@@ -111,8 +111,22 @@ ZOMBIE가 아니라면 sleep한다.
 
 proc 구조체의 같은 LWP임을 식별할 수 있는 변수를 넣어준다. (ex) id, 메인프로세스)
 
-### interaction scheduler
- 
+이후 해당 동작들이 실행되면 케이스에 따라서 같은 LWP에 속해있는 proc들에도 동일한 동작을 수행해준다.
+
+## interaction scheduler
+
+time quantum과 time allotment를 공유해야 하므로
+
+메인 쓰레드 proc에 진행된 tick을 저장하도록 한다.
+
+이후 trap함수에서 yield를 호출할 때 메인 쓰레드의 tick을 확인하고 동작한다.
+
+같은 LWP끼리는 스케쥴러를 통해서 context switch를 할 필요 없으므로 time quantum이 지나지 않았다면 yield를 호출하지 않고 
+
+다음 process를 찾아 context swtch를 한다.
+
+
+
 
 
 
