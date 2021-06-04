@@ -26,6 +26,16 @@ release(&log.lock)
 
 implement the sync system call to flush all data in the buffer cache to the disk.
 
+기존 end_op commit하는 부분을 이용해 구현한다.
 
+##if buffer is full
 
-and  If the in-memory log space(or buffer cache) lacks space to save modified blocks, xv6 must clean the log space by flushing the cached data.
+If the in-memory log space(or buffer cache) lacks space to save modified blocks, xv6 must clean the log space by flushing the cached data.
+
+in log_write 에서
+
+(log.lh.n == LOGSIZE || log.lh.n == log.size -1)
+
+인 경우 in-memory log space가 가득찼다고 볼 수 있다.
+
+따라서 해당 케이스에 sync()를 실행해주어서 cache data 를 disk로 flush 해준다.
