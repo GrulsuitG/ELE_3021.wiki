@@ -28,7 +28,7 @@ implement the sync system call to flush all data in the buffer cache to the disk
 
 기존 end_op commit하는 부분을 이용해 구현한다.
 
-##if buffer is full
+## if buffer is full
 
 If the in-memory log space(or buffer cache) lacks space to save modified blocks, xv6 must clean the log space by flushing the cached data.
 
