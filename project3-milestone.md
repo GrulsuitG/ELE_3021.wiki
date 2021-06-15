@@ -186,63 +186,66 @@ case 5. NTRIINDIRECT <= bn
 out of range
 
 ## itrunc
-```c
-	//double indirect
-  if(ip->addrs[NDIRECT+1]){
-    bp = bread(ip->dev, ip->addrs[NDIRECT+1]);
-    a = (uint*)bp->data;
-    for(i = 0; i < NINDIRECT; i++){
-      if(a[i]){
-				bp2 = bread(ip->dev, a[i]);
-				a2 = (uint*)bp2->data;
-				for(j = 0; j < NINDIRECT; j++){
-					if(a2[j]){
-						bfree(ip->dev, a2[j]);
-						a2[j] = 0;
-					}
-				}
-				brelse(bp2);
-				bfree(ip->dev,a[i]);
-				a[i] = 0;
-			}
-    }
-    brelse(bp);
-    bfree(ip->dev, ip->addrs[NDIRECT+1]);
-    ip->addrs[NDIRECT+1] = 0;
-  }
 
-	//triple indirect
-	if(ip->addrs[NDIRECT+2]){
-    bp = bread(ip->dev, ip->addrs[NDIRECT+2]);
-    a = (uint*)bp->data;
-    for(i = 0; i < NINDIRECT; i++){
-      if(a[i]){
-				bp2 = bread(ip->dev, a[i]);
-				a2 = (uint*)bp2->data;
-				for(j = 0; j < NINDIRECT; j++){
-					if(a2[j]){
-						bp3 = bread(ip->dev, a2[j]);
-						a3 = (uint*)bp2->data;
-						for(k = 0; k<NINDIRECT; k++){
-							if(a3[k]){
-								bfree(ip->dev, a3[k]);
-								a3[k] = 0;
-							}
-						}
-						brelse(bp3);
-						bfree(ip->dev, a2[j]);
-						a2[j] = 0;
-					}
-				}
-				brelse(bp2);
-				bfree(ip->dev,a[i]);
-				a[i] = 0;
-			}
+기존에 만들어진 direct mapping과 single indirect mapping 에 다음부분을 추가한다.
+
+```c
+//double indirect
+if(ip->addrs[NDIRECT+1]){
+  bp = bread(ip->dev, ip->addrs[NDIRECT+1]);
+  a = (uint*)bp->data;
+  for(i = 0; i < NINDIRECT; i++){
+    if(a[i]){
+      bp2 = bread(ip->dev, a[i]);
+      a2 = (uint*)bp2->data;
+      for(j = 0; j < NINDIRECT; j++){
+	if(a2[j]){
+	  bfree(ip->dev, a2[j]);
+	  a2[j] = 0;
+        }
+      }
+      brelse(bp2);
+      bfree(ip->dev,a[i]);
+      a[i] = 0;
     }
-    brelse(bp);
-    bfree(ip->dev, ip->addrs[NDIRECT+2]);
-    ip->addrs[NDIRECT+2] = 0;
   }
+  brelse(bp);
+  bfree(ip->dev, ip->addrs[NDIRECT+1]);
+  ip->addrs[NDIRECT+1] = 0;
+}
+
+//triple indirect
+if(ip->addrs[NDIRECT+2]){
+  bp = bread(ip->dev, ip->addrs[NDIRECT+2]);
+  a = (uint*)bp->data;
+  for(i = 0; i < NINDIRECT; i++){
+    if(a[i]){
+      bp2 = bread(ip->dev, a[i]);
+      a2 = (uint*)bp2->data;
+      for(j = 0; j < NINDIRECT; j++){
+	if(a2[j]){
+	  bp3 = bread(ip->dev, a2[j]);
+	  a3 = (uint*)bp2->data;
+	  for(k = 0; k<NINDIRECT; k++){
+	    if(a3[k]){
+	      bfree(ip->dev, a3[k]);
+	      a3[k] = 0;
+	    }
+          }
+      brelse(bp3);
+      bfree(ip->dev, a2[j]);
+      a2[j] = 0;
+      }
+    }
+    brelse(bp2);
+    bfree(ip->dev,a[i]);
+    a[i] = 0;
+    }
+  }
+  brelse(bp);
+  bfree(ip->dev, ip->addrs[NDIRECT+2]);
+  ip->addrs[NDIRECT+2] = 0;
+}
 ```
 
 # pread & pwrite
