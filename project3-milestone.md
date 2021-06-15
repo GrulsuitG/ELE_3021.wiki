@@ -244,3 +244,36 @@ out of range
     ip->addrs[NDIRECT+2] = 0;
   }
 ```
+
+# pread & pwrite
+
+## pread
+
+read system call 이 호출하는 fileread 함수를 살펴보면 
+
+```c
+if((r = readi(f->ip, addr, f->off, n)) > 0 )
+  f->off += r;
+```
+
+이라는 부분을 확인할 수 있는데 f->off의 위치부터 읽기 시작하고 읽은값(r)만큼 f->off를 더해주는 것을 알 수 있다.
+
+따라서 filepread 함수는 해당 부분을
+
+```c
+r = readi(f->ip, addr, off, n)
+```
+
+로 변경해주어 f->off 가 아닌 전달받은 off 값의 위치로 읽도록 하고, f->off값을 변경해주지 않는다.
+
+## pwrite
+
+read와 마찬가지로 write도 동일한 부분을 확인할 수 있다.
+
+따라서 해당 부분을
+
+```c
+r = writei(f->ip, addr, off, n)
+```
+
+로 수정해준다.
